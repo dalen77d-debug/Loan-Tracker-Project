@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="app_name">Loan Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <script>
+    // Check auth and redirect
+    const token = localStorage.getItem('lt_token');
+    if (token) {
+      location.href = 'dashboard.html';
+    } else {
+      location.href = 'login.html';
+    }
+  </script>
+<script>
+(function addCustomerSignupOnLogin() {
+  window.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('form');
+    if (!form || document.getElementById('custSelfSignupBtn')) return;
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center;';
+    wrap.innerHTML = `
+      <p style="font-size:12px;color:#64748b;margin:0 0 8px;">តើអ្នកជាអតិថិជនខ្ចីប្រាក់មែនទេ?</p>
+      <button type="button" id="custSelfSignupBtn" style="width:100%;background:#0d9488;color:#fff;border:none;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">
+        👤 ចុះឈ្មោះគណនីអតិថិជន (Customer Sign Up)
+      </button>
+    `;
+    form.appendChild(wrap);
+
+    document.getElementById('custSelfSignupBtn').onclick = () => {
+      const m = document.createElement('div');
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+      m.innerHTML = `
+        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;">
+          <h3 style="margin:0 0 6px;font-size:17px;font-weight:700;color:#0f172a;">👤 ចុះឈ្មោះគណនីអតិថិជន</h3>
+          <p style="margin:0 0 12px;font-size:12px;color:#64748b;">បញ្ចូលអ៊ីមែល ឬលេខទូរស័ព្ទដែលបានចុះឈ្មោះខ្ចីប្រាក់ ដើម្បីមើលតារាងបង់ប្រាក់ប្រចាំខែ (១-១២ ខែ) និងវិក្កយបត្រ។</p>
+          <input id="regCustName" type="text" placeholder="ឈ្មោះពេញ (Full Name)" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px;" />
+          <input id="regCustPhone" type="text" placeholder="លេខទូរស័ព្ទ (Phone Number)" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px;" />
+          <input id="regCustEmail" type="email" placeholder="អ៊ីមែល (Email)" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px;" />
+          <input id="regCustPass" type="password" placeholder="បង្កើតពាក្យសម្ងាត់ (យ៉ាងតិច ៦ តួ)" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:14px;" />
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" id="closeRegCust" style="background:#e2e8f0;border:none;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;">បោះបង់</button>
+            <button type="button" id="submitRegCust" style="background:#0d9488;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;">ចុះឈ្មោះ</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(m);
+      m.querySelector('#closeRegCust').onclick = () => m.remove();
+      m.querySelector('#submitRegCust').onclick = async () => {
+        const res = await fetch('/api/customer/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name: m.querySelector('#regCustName').value.trim(),
+            phone_number: m.querySelector('#regCustPhone').value.trim(),
+            email: m.querySelector('#regCustEmail').value.trim(),
+            password: m.querySelector('#regCustPass').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.message || 'Error');
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.location.href = 'customer-portal.html';
+      };
+    };
+  });
+})();
+</script>
+</body>
+</html>
+
